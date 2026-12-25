@@ -34,6 +34,11 @@ class CookieTracker : CookieJar {
     }
 }
 
+private fun prepareLooper() {
+    //OkHttp reuses its callback threads, and Looper.prepare() throws if the thread already has one.
+    if (Looper.myLooper() == null) Looper.prepare()
+}
+
 class loginStatus(var client: OkHttpClient, var status: Boolean, var toastText: String)
 
 suspend fun login(username: String, password: String, vehicleKey: String, deviceId: String, context: Context): Boolean {
@@ -122,7 +127,7 @@ fun executeMobile(cardNumber: Int, context: Context){
     client.newCall(request).enqueue(object : Callback{
         //Have to enqueue the request, can't execute otherwise thread gets blocked... enqueue automatically creates a background thread.
         override fun onFailure(call: Call, e: IOException) {
-            Looper.prepare()
+            prepareLooper()
             Toast.makeText(context, "ERROR: Check Internet Connection/Login", Toast.LENGTH_SHORT).show()
         }
         override fun onResponse(call: Call, response: Response) {
@@ -183,11 +188,11 @@ fun execute(context: Context, action: String, datastore: DataStoreRepo): String 
 
     client.newCall(request).enqueue(object : Callback{
         override fun onFailure(call: Call, e: IOException) {
-            Looper.prepare()
+            prepareLooper()
             Toast.makeText(context, "ERROR: Check Internet Connection/Login", Toast.LENGTH_SHORT).show()
         }
         override fun onResponse(call: Call, response: Response) {
-            Looper.prepare()
+            prepareLooper()
             status = response.isSuccessful
             //if successful response we want to create a new request with the action the user wants.
             if(status) {
@@ -209,6 +214,9 @@ fun execute(context: Context, action: String, datastore: DataStoreRepo): String 
                     "start" -> {
                         startEngine(username, password, vehicleKey, deviceID, pin, temperature,
                             engineRuntime, climateZoneAirMode, "7", airCirc, heatedRearWindow, context, client)
+                    }
+                    "stop" -> {
+                        stopEngine(pin, context, client)
                     }
                 }
             }
@@ -274,12 +282,12 @@ fun startEngine(
     var success = "REQUEST FAILED"
     client.newCall(request).enqueue(object : Callback {
         override fun onFailure(call: Call, e: IOException) {
-            Looper.prepare()
+            prepareLooper()
             Toast.makeText(context, "ERROR: Check Internet Connection/Login", Toast.LENGTH_SHORT).show()
         }
 
         override fun onResponse(call: Call, response: Response) {
-            Looper.prepare()
+            prepareLooper()
             Toast.makeText(context, "Request Sent!", Toast.LENGTH_SHORT).show()
 
             success = "REQUEST SUCCESS"
@@ -288,6 +296,30 @@ fun startEngine(
     })
     return success
 
+}
+
+fun stopEngine(pin: String, context: Context, client: OkHttpClient) {
+    //Function to send request to stop a remote started engine, must be ran with a client that has a logged in session
+    val form = FormBody.Builder()
+        .add("now", System.currentTimeMillis().toString())
+        .add("pin", pin)
+        .add("delay", "0")
+        .add("horn", "true")
+        .build()
+
+    val urlString = "https://www.mysubaru.com/service/g2/engineStop/execute.json"
+    val request = Request.Builder().url(urlString).post(form).build()
+    client.newCall(request).enqueue(object : Callback {
+        override fun onFailure(call: Call, e: IOException) {
+            prepareLooper()
+            Toast.makeText(context, "ERROR: Check Internet Connection/Login", Toast.LENGTH_SHORT).show()
+        }
+
+        override fun onResponse(call: Call, response: Response) {
+            prepareLooper()
+            Toast.makeText(context, "Request Sent!", Toast.LENGTH_SHORT).show()
+        }
+    })
 }
 
 fun unlockCar(username: String, password: String, vehicleKey: String, deviceId: String, pin: String, context: Context, client: OkHttpClient): String {
@@ -311,12 +343,12 @@ fun unlockCar(username: String, password: String, vehicleKey: String, deviceId: 
     var success = "REQUEST FAILED"
     client.newCall(request).enqueue(object : Callback {
         override fun onFailure(call: Call, e: IOException) {
-            Looper.prepare()
+            prepareLooper()
             Toast.makeText(context, "ERROR: Check Internet Connection/Login", Toast.LENGTH_SHORT).show()
         }
 
         override fun onResponse(call: Call, response: Response) {
-            Looper.prepare()
+            prepareLooper()
             Toast.makeText(context, "Request Sent!", Toast.LENGTH_SHORT).show()
 
             // Handle successful response
@@ -350,14 +382,14 @@ fun lockCar(username: String, password: String, vehicleKey: String, deviceId: St
 
         override fun onFailure(call: Call, e: IOException) {
             // Handle failure
-            Looper.prepare()
+            prepareLooper()
             Toast.makeText(context, "ERROR: Check Internet Connection/Login", Toast.LENGTH_SHORT).show()
             //println(e.message)
             success = "REQUEST FAILED"
         }
 
         override fun onResponse(call: Call, response: Response) {
-            Looper.prepare()
+            prepareLooper()
             Toast.makeText(context, "Request Sent!", Toast.LENGTH_SHORT).show()
             val body = response.body
             if (response.isSuccessful) {

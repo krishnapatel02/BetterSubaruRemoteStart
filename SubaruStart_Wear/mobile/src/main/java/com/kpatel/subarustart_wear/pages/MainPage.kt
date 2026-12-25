@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Create
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Lock
@@ -166,6 +167,12 @@ suspend fun onClickUnlock(context: Context, haptic: HapticFeedback){
 
 }
 
+suspend fun onClickStop(context: Context, haptic: HapticFeedback){
+    val datastore = DataStoreSingleton.getDataStoreRepo()
+    execute(context, "stop", datastore)
+    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+}
+
 fun launchMapsIntent(context: Context, lat: Double =44.0483, lon: Double =-123.1425) {
     //For future if adding vehicle location
     //val gmmIntentUri = Uri.parse("geo:44.0483, -123.1425?q=44.0483, -123.1425")
@@ -192,6 +199,7 @@ fun MainPage(
     val haptic = LocalHapticFeedback.current
     var locked by remember{ mutableStateOf(true)}
     var unlocked by remember{ mutableStateOf(true)}
+    var stopped by remember{ mutableStateOf(true)}
     val dataStore = DataStoreSingleton.getDataStoreRepo()
     LaunchedEffect(locked) {
         if (locked) return@LaunchedEffect
@@ -203,6 +211,12 @@ fun MainPage(
         if (unlocked) return@LaunchedEffect
         else delay(20000)
         unlocked = true
+    }
+
+    LaunchedEffect(stopped) {
+        if (stopped) return@LaunchedEffect
+        else delay(20000)
+        stopped = true
     }
 
     Column(
@@ -278,6 +292,22 @@ fun MainPage(
                 }
                 Spacer(modifier = Modifier.size(5.dp))
                 Text(text = "Lock Car")
+            }
+
+            Spacer(Modifier.size(30.dp))
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Button(onClick = {
+                    runBlocking {
+                        onClickStop(context, haptic)
+                    }
+                    stopped = false
+                }, enabled = stopped, shape = CircleShape, modifier= Modifier.size(70.dp),
+                    contentPadding = PaddingValues(0.dp)) {
+                    Icon(
+                        Icons.Outlined.Close, contentDescription = "Stop Engine", modifier = Modifier.size(40.dp) )
+                }
+                Spacer(modifier = Modifier.size(5.dp))
+                Text(text = "Stop Engine")
             }
             Spacer(Modifier.weight(1f))
 
