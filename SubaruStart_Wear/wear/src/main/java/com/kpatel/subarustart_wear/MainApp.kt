@@ -42,12 +42,15 @@ fun MainApp(
     onQueryOtherDevicesClicked: () -> Unit,
     lockCar: () -> Unit,
     unlockCar: () -> Unit,
-    startEngine: () -> Unit
+    startEngine: () -> Unit,
+    stopEngine: () -> Unit
 ) {
     val haptic = LocalHapticFeedback.current
     var lockEnabled by remember { mutableStateOf(true) }
     var unlockEnabled by remember { mutableStateOf(true) }
     var startEngineEnabled by remember { mutableStateOf(true) }
+
+    var stopEngineEnabled by remember { mutableStateOf(true) }
 
     LaunchedEffect(lockEnabled) {
         if (lockEnabled) return@LaunchedEffect
@@ -63,6 +66,11 @@ fun MainApp(
         if (startEngineEnabled) return@LaunchedEffect
         else delay(20000)
         startEngineEnabled = true
+    }
+    LaunchedEffect(stopEngineEnabled) {
+        if (stopEngineEnabled) return@LaunchedEffect
+        else delay(20000)
+        stopEngineEnabled = true
     }
     SubaruStart_WearTheme {
         val focusRequester = remember { FocusRequester() }
@@ -93,6 +101,16 @@ fun MainApp(
                         startEngineEnabled = false
                                      }, modifier = Modifier.fillMaxWidth(), enabled = startEngineEnabled) {
                         Text(text = "Start Engine")
+                    }
+                }
+
+                item {
+                    Button(onClick = {
+                        stopEngine()
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        stopEngineEnabled = false
+                    }, modifier = Modifier.fillMaxWidth(), enabled = stopEngineEnabled) {
+                        Text(text = "Stop Engine")
                     }
                 }
 
@@ -136,7 +154,8 @@ fun MainAppPreviewEvents() {
         onQueryOtherDevicesClicked = {},
         lockCar = {},
         unlockCar = {},
-        startEngine = {}
+        startEngine = {},
+        stopEngine = {}
     )
 }
 
@@ -147,6 +166,7 @@ fun MainAppPreviewEmpty() {
         onQueryOtherDevicesClicked = {},
         lockCar = {},
         unlockCar = {},
-        startEngine = {}
+        startEngine = {},
+        stopEngine = {}
     )
 }

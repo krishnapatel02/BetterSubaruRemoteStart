@@ -1,5 +1,5 @@
 # BetterSubaruRemoteStart
-A reverse engineered implementation of the MySubaru App that allows for remote start from a WearOS watch. The WearOS app communicates with a companion app on your Android phone to send the request.
+A reverse engineered implementation of the MySubaru App that allows for remote start and remote engine stop from a WearOS watch. The WearOS app communicates with a companion app on your Android phone to send the request.
 
 # To build app:
 If you would like to build the app with the code yourself. Please download Android Studio (https://developer.android.com/studio?utm_source=android-studio) and open the project. You can build an APK or an easier way is to enable USB debugging on both your phone and watch, and run the phone and watch app through Android Studio to trigger an install.
@@ -24,6 +24,6 @@ If you would like to build the app with the code yourself. Please download Andro
 
 DISCLAIMERS:
 1. This probably won't work on fully electric subarus.
-2. Lock/Unlock/Start might not go through under certain conditions since the app only sends the request once. So, double check your car locks with the text notification. 
+2. Lock/Unlock/Start/Stop might not go through under certain conditions since the app only sends the request once. So, double check your car locks with the text notification. 
 3. For the watch start feature to work, your phone must be in range and accessible via Bluetooth. Additionally, both devices must have their relative apps installed.
-4. Please enable text notifications and push notifications on the original app. My implementation simply sends the commands and does not look for a response on if a Lock/Unlock/Engine Start was successful.
+4. Please enable text notifications and push notifications on the original app. My implementation simply sends the commands and does not look for a response on if a Lock/Unlock/Engine Start/Engine Stop was successful.

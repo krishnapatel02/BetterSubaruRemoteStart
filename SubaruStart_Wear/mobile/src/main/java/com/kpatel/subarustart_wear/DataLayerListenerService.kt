@@ -50,6 +50,10 @@ class DataLayerListenerService(): WearableListenerService() {
                 toastText = execute(this, "start", datastore)
                 Toast.makeText(this, toastText, Toast.LENGTH_SHORT).show()
             }
+            "StopEngine"->{
+                toastText = execute(this, "stop", datastore)
+                Toast.makeText(this, toastText, Toast.LENGTH_SHORT).show()
+            }
             "UnlockAll"->{
                 toastText = execute(this, "unlock", datastore)
                 Toast.makeText(this, toastText, Toast.LENGTH_SHORT).show()

@@ -37,7 +37,8 @@ class MainActivity : ComponentActivity() {
                 onQueryOtherDevicesClicked = ::onQueryOtherDevicesClicked,
                 lockCar = ::lockCar,
                 unlockCar = ::unlockCar,
-                startEngine = ::startEngine
+                startEngine = ::startEngine,
+                stopEngine = ::stopEngine
             )
         }
     }
@@ -79,6 +80,21 @@ class MainActivity : ComponentActivity() {
                     node ->
                 async {
                     messageClient.sendMessage(node.id, ENGINE_START, byteArrayOf())
+                }
+            }.awaitAll()
+        }
+    }
+
+    private fun stopEngine(){
+        lifecycleScope.launch {
+            val nodes = capabilityClient
+                .getCapability(MOBILE_CAPABILITY, CapabilityClient.FILTER_REACHABLE)
+                .await()
+                .nodes
+            nodes.map {
+                    node ->
+                async {
+                    messageClient.sendMessage(node.id, ENGINE_STOP, byteArrayOf())
                 }
             }.awaitAll()
         }
@@ -137,6 +153,7 @@ class MainActivity : ComponentActivity() {
         private const val LOCK_ALL = "LockAll"
         private const val UNLOCK_ALL = "UnlockAll"
         private const val ENGINE_START = "StartEngine"
+        private const val ENGINE_STOP = "StopEngine"
         private const val CAMERA_CAPABILITY = "camera"
         private const val WEAR_CAPABILITY = "wear"
         private const val MOBILE_CAPABILITY = "mobile"
